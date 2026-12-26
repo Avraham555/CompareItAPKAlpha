@@ -4086,6 +4086,193 @@ Strict requirements:
     window.addEventListener('beforeunload', () => {
       stopTTS();
     });
+  
+    /* ═════════════ ФИКС: генерация теоретического события ═════════════ */
+    const THEO_LIMITS = { maxTokens: 4096, idleTimeoutMs: 30000, totalTimeoutMs: 90000 };
+    const THEO_MAX_MODELS = 4;
+    const lastGoodModel = {};
+
+    // Запоминаем модель, которая успешно ответила при сравнении
+    async function askAI(fullPrompt, onDelta, onReset, opts) {
+      const provider = currentProvider;
+      const custom = (models[provider] || '').trim();
+      const ask = provider === 'gemini' ? askGemini : askOpenRouter;
+      const res = await ask(fullPrompt, onDelta, onReset, opts);
+      if (res?.model) lastGoodModel[provider] = { custom, model: res.model };
+      return res;
+    }
+
+    // Запрос события: сначала рабочая модель, при сбое или таймауте следующая
+    async function askTheoretical(prompt, onDelta, onReset, signal) {
+      const provider = currentProvider;
+      const isGemini = provider === 'gemini';
+      const call = isGemini ? callGemini : callOpenRouter;
+      const custom = (models[provider] || '').trim();
+      const good = lastGoodModel[provider];
+      const reserve = isGemini ? GEMINI_PREFERRED : OPENROUTER_CURATED;
+      const stopCodes = ['auth', 'credit', 'accountLimit', 'perMinute', 'nokey'];
+      const opts = { ...THEO_LIMITS, signal };
+
+      let queue = [good && good.custom === custom ? good.model : '', custom, ...reserve];
+      const tried = new Set();
+      let listLoaded = false;
+      let lastErr = null;
+
+      while (queue.length && tried.size < THEO_MAX_MODELS) {
+        const model = queue.shift();
+        if (!model || tried.has(model)) continue;
+        tried.add(model);
+
+        for (const stream of [true, false]) {
+          if (signal.aborted) throw makeAbortError();
+          try {
+            onReset();
+            return await call(model, prompt, stream, onDelta, opts);
+          } catch (err) {
+            if (signal.aborted || err?.name === 'AbortError') throw err;
+            if (stopCodes.includes(err?.code)) throw err;
+            lastErr = err;
+            // После таймаута или ошибки сервера повторять ту же модель бессмысленно
+            if (err?.isTimeout || err?.status) break;
+          }
+        }
+
+        if (!listLoaded) {
+          listLoaded = true;
+          const available = isGemini ? await fetchGeminiModels() : await fetchOpenRouterDynamic();
+          queue = [custom, ...available, ...queue];
+        }
+      }
+
+      throw lastErr || makeGenericError(t('errEmptyAnswer'));
+    }
+
+    function isTextLikelyComplete(text) {
+      const clean = String(text || '').trim().replace(/[\s*_`~#>|-]+$/g, '');
+      return clean.length >= 60 && /[.!?…»"“”')\]\p{Extended_Pictographic}\uFE0F]$/u.test(clean);
+    }
+
+    function refreshTheoretical() {
+      saveTheoreticalState();
+      updateTheoreticalBadge();
+      updateTtsAvailability();
+      if (theoreticalOverlayOpen) renderTheoreticalOverlay();
+    }
+
+    // Раньше после остановки окно навсегда оставалось в состоянии «ИИ моделирует событие…»
+    function abortTheoretical() {
+      theoreticalGenerationId += 1;
+      if (theoreticalAbortController) {
+        try { theoreticalAbortController.abort(); } catch {}
+        theoreticalAbortController = null;
+      }
+      if (theoreticalState === 'generating') {
+        theoreticalState = 'interrupted';
+        theoreticalError = null;
+        refreshTheoretical();
+      }
+    }
+
+    function renderTheoreticalOverlay() {
+      updateTheoreticalToolbar();
+      updateTtsAvailability();
+
+      if (theoreticalState === 'generating') {
+        theoreticalSub.textContent = t('theoreticalGenerating');
+        if (theoreticalText) {
+          renderMarkdownTo(theoreticalBody, theoreticalText, true);
+        } else {
+          theoreticalBody.innerHTML = `<p class="placeholder">${escapeHtml(t('theoreticalGenerating'))}</p>`;
+        }
+      } else if (theoreticalState === 'interrupted') {
+        theoreticalSub.textContent = t('theoreticalInterrupted');
+        // Уже полученный текст не теряем
+        if (theoreticalText) renderMarkdownTo(theoreticalBody, theoreticalText, false);
+        else theoreticalBody.innerHTML = '';
+        theoreticalBody.insertAdjacentHTML('beforeend',
+          `<p class="error">${escapeHtml(t('theoreticalInterruptedBody'))}</p>` +
+          `<p class="placeholder">${escapeHtml(t('theoreticalInterruptedHint'))}</p>`);
+      } else if (theoreticalState === 'error') {
+        theoreticalSub.textContent = t('theoreticalError');
+        theoreticalBody.innerHTML = buildErrorHTML(theoreticalError);
+      } else if (theoreticalState === 'ready') {
+        theoreticalSub.textContent = t('theoreticalReady');
+        renderMarkdownTo(theoreticalBody, theoreticalText, false);
+      } else {
+        theoreticalSub.textContent = '';
+        const key = lastQuery ? 'theoreticalNotGenerated' : 'theoreticalEmpty';
+        theoreticalBody.innerHTML = `<div class="theoretical-empty">${escapeHtml(t(key))}</div>`;
+      }
+    }
+
+    async function generateTheoreticalEvents(left, right, userPrompt, mainAnswer) {
+      abortTheoretical();
+      if (activeTtsBtn === theoreticalTtsBtn) stopTTS();
+
+      const genId = theoreticalGenerationId;
+      const provider = currentProvider;
+      const controller = new AbortController();
+      theoreticalAbortController = controller;
+
+      theoreticalState = 'generating';
+      theoreticalText = '';
+      theoreticalError = null;
+      hasUnreadTheoretical = false;
+      refreshTheoretical();
+
+      let lastRender = 0;
+      let lastSave = 0;
+
+      try {
+        if (!(apiKeys[provider] || '').trim()) {
+          const noKey = new Error('No API key');
+          noKey.code = 'nokey';
+          throw noKey;
+        }
+
+        const res = await askTheoretical(
+          buildTheoreticalPrompt(left, right, userPrompt, mainAnswer || ''),
+          (delta) => {
+            if (genId !== theoreticalGenerationId) return;
+            theoreticalText += delta;
+            const now = performance.now();
+            if (now - lastRender > 110) {
+              lastRender = now;
+              if (theoreticalOverlayOpen) renderTheoreticalOverlay();
+            }
+            if (now - lastSave > 500) {
+              lastSave = now;
+              saveTheoreticalState();
+            }
+          },
+          () => {
+            if (genId !== theoreticalGenerationId) return;
+            theoreticalText = '';
+            if (theoreticalOverlayOpen) renderTheoreticalOverlay();
+          },
+          controller.signal
+        );
+
+        if (genId !== theoreticalGenerationId) return;
+
+        theoreticalText = (res?.text || theoreticalText || '').trim();
+        const reason = String(res?.finishReason || '').toLowerCase();
+        const complete = reason === 'stop' || (!reason && isTextLikelyComplete(theoreticalText));
+        theoreticalState = complete ? 'ready' : 'interrupted';
+        if (!theoreticalOverlayOpen) haptic('success');
+      } catch (err) {
+        if (genId !== theoreticalGenerationId) return;
+        console.warn('Theoretical generation failed:', err);
+        theoreticalState = 'error';
+        theoreticalError = classifyError(err, provider);
+        theoreticalText = '';
+      }
+
+      theoreticalAbortController = null;
+      if (!theoreticalOverlayOpen) hasUnreadTheoretical = true;
+      refreshTheoretical();
+    }
+    /* ═════════════ КОНЕЦ ФИКСА ═════════════ */
 
     /* ───────────── Инициализация ───────────── */
     loadHistory();
