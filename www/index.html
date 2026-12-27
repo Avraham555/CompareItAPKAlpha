@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Compare Lab</title>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@16.3.0/lib/marked.umd.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -923,6 +923,68 @@
         transition-duration: 0.001ms !important;
       }
     }
+    .response-actions{flex-wrap:wrap}
+    .verdict{border:1px solid rgba(124,92,255,.45);border-radius:14px;padding:14px;margin-bottom:14px;background:linear-gradient(135deg,rgba(124,92,255,.16),rgba(255,92,157,.12))}
+    .verdict h3{margin:0 0 8px!important}
+    .bar{display:flex;align-items:center;gap:6px;font-size:12px}
+    .bar i{height:7px;border-radius:9px;background:var(--accent);transition:width .6s}
+    .bar.b i{background:var(--accent-2)}
+    .object-card:first-child{border-left:3px solid var(--accent)}
+    .object-card:last-child{border-right:3px solid var(--accent-2)}
+    .tts-now{background:rgba(124,92,255,.25);border-radius:6px;box-shadow:0 0 0 3px rgba(124,92,255,.25)}
+    .follow{display:flex;gap:8px;margin-top:14px}
+    .follow input,.lib input{flex:1;min-width:0;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:9px 14px;color:var(--text);font:inherit;font-size:14px}
+    .web{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--muted)}
+    .mic{float:right;background:none;border:0;cursor:pointer;font-size:15px}
+    .lib-item{display:flex;gap:8px;margin-top:8px}
+    .lib-item button:first-child{flex:1;text-align:left}
+    body:has(#submit:disabled) #response>.placeholder::after{content:"";display:block;height:90px;margin-top:12px;background:linear-gradient(100deg,transparent 30%,rgba(124,92,255,.3) 50%,transparent 70%) 0 0/200% 100%,repeating-linear-gradient(rgba(128,128,160,.2) 0 12px,transparent 12px 28px);animation:skel 1.3s linear infinite}
+    @keyframes skel{to{background-position:-200% 0,0 0}}
+    html.light,html.light body{background:#f4f3fa!important}
+    html.light{--text:#1c1a2b;--muted:#605d78;--panel:rgba(255,255,255,.75);--panel-hover:#fff;--border:rgba(40,30,80,.14)}
+    html.light #bgLayer,html.light #bgStage{background:#f4f3fa}
+    html.light #bgGlass{display:none}
+    html.light .hero h1{background-image:linear-gradient(120deg,#35246f,#7c5cff 60%,#d9367a)}
+    html.light :is(.response-body,.theoretical-body) strong,html.light .theoretical-title,html.light .tts-retry-btn{color:var(--text)}
+    html.light :is(.key-row input,.styled-select,.provider-btn){background-color:#fff}
+    html.light .provider-btn.active{color:var(--text);background:#e9e2ff}
+    html.light :is(.toast,.tts-player,.tour-card,.theoretical-overlay,.styled-select option){background-color:#fff;color:var(--text)}
+    html.light :is(.tts-btn,.back-btn){background:var(--accent);border-color:var(--accent);color:#fff}
+    html.light .tp-range{background-color:#ddd8ee}
+    @media print{body>*:not(.app),.app>*:not(#responseCard),.response-header,.follow{display:none!important}html,body,.response-card,.verdict{background:#fff!important;color:#000!important}.response-body *{color:#000!important}}
+    .object-card,.prompt-card{position:relative}
+    .toolbar{display:flex;gap:2px;padding:2px;border:1px solid var(--border);border-radius:999px;background:var(--panel);backdrop-filter:blur(10px)}
+    .toolbar svg{width:17px!important;height:17px!important}
+    .web{width:fit-content;padding:7px 14px 7px 8px;border:1px solid var(--border);border-radius:999px;background:var(--panel);cursor:pointer}
+    :is(.web,.tour-btns label) input{appearance:none;-webkit-appearance:none;width:36px;height:20px;flex-shrink:0;position:relative;border-radius:99px;background:rgba(138,138,163,.35);cursor:pointer;transition:background .3s}
+    :is(.web,.tour-btns label) input::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:translate .3s}
+    :is(.web,.tour-btns label) input:checked{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+    :is(.web,.tour-btns label) input:checked::after{translate:16px 0}
+    .web input:disabled{opacity:.4}
+    @media (max-width:640px){.top-actions{width:100%;justify-content:space-between;gap:6px}}
+    /* ── Переливающееся нажатие ── */
+    :root{--opp:#6f9be8} /* второй цвет выбирается случайно при нажатии */
+    button,.web,.tour-btns label{-webkit-tap-highlight-color:transparent}
+    .press-fx{position:fixed;z-index:2500;overflow:hidden;pointer-events:none;mix-blend-mode:screen;animation:pressFade .75s ease forwards}
+    html.light .press-fx{mix-blend-mode:multiply}
+    .press-fx::before{content:"";position:absolute;left:var(--x);top:var(--y);width:300%;aspect-ratio:1;translate:-50% -50%;background:conic-gradient(var(--accent),var(--opp),var(--accent));animation:pressSpin .75s cubic-bezier(.35,0,.25,1)}
+    @keyframes pressSpin{to{rotate:360deg}}
+    @keyframes pressFade{0%{opacity:0}15%,60%{opacity:.65}100%{opacity:0}}
+    @media (hover:none){
+      .icon-btn:hover,.pill-btn:hover,.key-btn:hover,.recent-chip:hover,.provider-btn:hover,.ghost:hover:not(:disabled),.icon-ghost:hover:not(:disabled){translate:none;box-shadow:none}
+      :is(.mic:not(.rec),#copy,#saveBtn,#shareBtn,#pdfBtn,.del,.lib-close,#_):hover:not(:disabled){background:var(--panel);color:var(--muted);border-color:var(--border)}
+      :is(.toolbar>button,#_):hover:not(:disabled){background:transparent;color:var(--muted)}
+    }
+    /* ── Обратная связь ── */
+    .app{padding-bottom:56px}
+    .fb-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:900;width:52px;height:52px;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 8px 24px rgba(124,92,255,.45);cursor:pointer;transition:translate .25s,scale .15s,bottom .3s;animation:popIn .4s ease backwards}
+    .fb-fab svg{width:23px;height:23px;fill:currentColor}
+    .fb-fab:hover{translate:0 -3px}
+    .has-player .fb-fab{bottom:135px}
+    .fb-form{display:flex;flex-direction:column;gap:10px;max-height:90vh;overflow:auto}
+    .fb-form p{margin:0}
+    .fb-form input:not([type=checkbox]),.fb-form textarea{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:var(--text);font:inherit;font-size:14px;resize:vertical}
+    .fb-form .fb-hp{position:absolute!important;left:-9999px}
   </style>
 </head>
 <body>
@@ -1183,15 +1245,15 @@
     const GEMINI_BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
     const OPENROUTER_CURATED = [
-      'nvidia/nemotron-3.5-super-vl:free',
       'openrouter/free',
+      'nvidia/nemotron-3.5-super-vl:free',
       'deepseek/deepseek-chat-v3-0324:free',
       'google/gemini-2.0-flash-exp:free',
       'meta-llama/llama-3.3-70b-instruct:free',
       'mistralai/mistral-small-3.2-24b-instruct:free'
     ];
 
-    const GEMINI_PREFERRED = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-flash-latest'];
+    const GEMINI_PREFERRED = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
 
     const providers = {
       openrouter: {
@@ -1238,7 +1300,7 @@
         keyPlaceholderOpenRouter: 'sk-or-v1-...',
         keyPlaceholderGemini: 'AIza... or AQ...',
         modelPlaceholderOpenRouter: 'Model (optional), e.g. nvidia/nemotron-3.5-super-vl:free',
-        modelPlaceholderGemini: 'Model (optional), e.g. gemini-2.5-flash',
+        modelPlaceholderGemini: 'Model (optional), e.g. gemini-3.8-flash',
         keyHintOpenRouter: 'Key is stored only on this device. Get a free key: <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter → Keys</a>.',
         keyHintGemini: 'Key is stored only on this device. Get a key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio → API key</a>.',
         show: 'Show',
@@ -1348,7 +1410,7 @@
         keyPlaceholderOpenRouter: 'sk-or-v1-...',
         keyPlaceholderGemini: 'AIza... или AQ...',
         modelPlaceholderOpenRouter: 'Модель (опционально), напр. nvidia/nemotron-3.5-super-vl:free',
-        modelPlaceholderGemini: 'Модель (опционально), напр. gemini-2.5-flash',
+        modelPlaceholderGemini: 'Модель (опционально), напр. gemini-3.8-flash',
         keyHintOpenRouter: 'Ключ хранится только на этом устройстве. Получить бесплатно: <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">OpenRouter → Keys</a>.',
         keyHintGemini: 'Ключ хранится только на этом устройстве. Получить: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio → API key</a>.',
         show: 'Показать',
@@ -4231,7 +4293,7 @@ Strict requirements:
       const el = document.querySelector(TOUR_STEPS[tourStep][0]);
       const spot = tourEl.querySelector('.tour-spot');
       const tip = tourEl.querySelector('.tour-tip');
-      const r = el && el.offsetParent !== null ? el.getBoundingClientRect() : null;
+      const r = el && el.getClientRects().length ? el.getBoundingClientRect() : null;
       Object.assign(spot.style, r
         ? { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' }
         : { left: '50%', top: '50%', width: '0px', height: '0px' });
@@ -4295,6 +4357,422 @@ Strict requirements:
         { duration: 600, delay: i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }
       ));
     }
+
+    /* ═════════ Расширения ═════════ */
+    const L = (ru, en) => currentLang === 'ru' ? ru : en;
+    const mk = (tag, props, parent) => { const el = Object.assign(document.createElement(tag), props); parent?.appendChild(el); return el; };
+    const stripScores = (s) => String(s || '').replace(/```scores[\s\S]*?(```|$)/g, '').trim();
+
+    /* Оценки и вердикт */
+    const basePrompt = buildPrompt;
+    buildPrompt = (a, b, p) => basePrompt(a, b, p) + `\n\nAfter the verdict append a fenced block with language "scores" containing only JSON: {"criteria":[{"name":"...","a":7,"b":9}]} with 3-6 criteria in ${langName()}, scores 0-10, a = Object A, b = Object B. Omit the block if scoring makes no sense.`;
+    const baseRender = renderMarkdownTo;
+    renderMarkdownTo = (el, text, caret) => {
+      baseRender(el, stripScores(text), caret);
+      if (el !== responseEl) return;
+      try {
+        const list = JSON.parse(text.match(/```scores\s*([\s\S]*?)```/)[1]).criteria;
+        const names = [lastQuery?.left || leftEl.value || 'A', lastQuery?.right || rightEl.value || 'B'].map(escapeHtml);
+        const sum = (k) => list.reduce((s, c) => s + (+c[k] || 0), 0);
+        const a = sum('a'), b = sum('b');
+        const bar = (v, cls, n) => `<div class="bar ${cls}"><i style="width:${Math.max(0, Math.min(10, +v || 0)) * 7}%"></i>${+v || 0} · ${n}</div>`;
+        el.insertAdjacentHTML('afterbegin', `<div class="verdict"><h3>${a === b ? L('Ничья', 'Draw') : L('Победитель: ', 'Winner: ') + names[a > b ? 0 : 1]} (${a} : ${b})</h3>${list.map((c) => `<p>${escapeHtml(c.name)}</p>${bar(c.a, 'a', names[0])}${bar(c.b, 'b', names[1])}`).join('')}</div>`);
+      } catch {}
+    };
+    const baseCopy = copyText, baseDownload = downloadMarkdown;
+    copyText = (s) => baseCopy(stripScores(s));
+    downloadMarkdown = (p, s) => baseDownload(p, stripScores(s));
+
+    /* Поиск в интернете (Gemini) */
+    let webOn = storageGet('cmp_web') === '1';
+    const baseBody = makeGeminiBody;
+    makeGeminiBody = (...args) => {
+      const body = JSON.parse(baseBody(...args));
+      if (webOn) body.tools = [{ google_search: {} }];
+      return JSON.stringify(body);
+    };
+    const webRow = mk('label', { className: 'web', id: 'webRow' });
+    document.querySelector('.options-row').after(webRow);
+    const webBox = mk('input', { type: 'checkbox', checked: webOn }, webRow);
+    const webText = mk('span', {}, webRow);
+    webBox.onchange = () => { webOn = webBox.checked; storageSet('cmp_web', webOn ? '1' : '0'); };
+
+    /* Уточняющие вопросы */
+    const follow = mk('div', { className: 'follow' }, responseCard);
+    const followInput = mk('input', {}, follow);
+    const followBtn = mk('button', { type: 'button', className: 'primary-btn', textContent: '➤' }, follow);
+    async function askFollow() {
+      const q = followInput.value.trim();
+      if (!q || isLoading || !currentText.trim()) return;
+      stopTTS();
+      const base = currentText, head = `${base}\n\n---\n\n### ${q}\n\n`;
+      const id = ++mainGenId;
+      mainAbortController = new AbortController();
+      responseMode = 'loading';
+      setLoading(true);
+      let answer = '', last = 0;
+      try {
+        await askAI(`Context (previous comparison):\n${stripScores(base).slice(-5000)}\n\nFollow-up question: ${q}\nAnswer briefly in ${langName()}, Markdown.`,
+          (d) => {
+            if (id !== mainGenId) return;
+            answer += d;
+            currentText = head + answer;
+            if (performance.now() - last > 100) { last = performance.now(); renderMarkdown(currentText, true); }
+          },
+          () => { answer = ''; },
+          { signal: mainAbortController.signal });
+        if (id !== mainGenId) return;
+        currentText = head + answer;
+        followInput.value = '';
+      } catch (err) {
+        if (id !== mainGenId) return;
+        currentText = base;
+        showToast(err.message || L('Ошибка', 'Error'));
+      }
+      responseMode = 'result';
+      mainAbortController = null;
+      renderMarkdown(currentText);
+      saveResponseState();
+      setLoading(false);
+    }
+    followBtn.onclick = askFollow;
+    followInput.onkeydown = (e) => { if (e.key === 'Enter') askFollow(); };
+
+    /* Сохранённые, поделиться, PDF */
+    const readLib = () => { try { return JSON.parse(storageGet('cmp_library')) || []; } catch { return []; } };
+    const actions = document.querySelector('.response-actions');
+    const action = (onclick) => mk('button', { type: 'button', className: 'ghost', onclick }, actions);
+    const saveBtn = action(() => {
+      if (!currentText.trim() || isLoading) return;
+      const q = lastQuery || { left: leftEl.value, right: rightEl.value, prompt: promptEl.value };
+      storageSet('cmp_library', JSON.stringify([{ ...q, text: currentText }, ...readLib().filter((x) => x.text !== currentText)].slice(0, 30)));
+      showToast(L('Сохранено в библиотеку', 'Saved to library'));
+    });
+    const shareBtn = action(async () => {
+      if (!currentText.trim()) return;
+      if (navigator.share) navigator.share({ title: 'Compare Lab', text: stripScores(currentText) }).catch(() => {});
+      else if (await copyText(currentText)) showToast(t('toastCopied'));
+    });
+    action(() => window.print()).textContent = 'PDF';
+
+    const lib = mk('div', { className: 'tour ask lib', hidden: true }, document.body);
+    function openLib(filter = '') {
+      lib.hidden = false;
+      lib.innerHTML = `<div class="tour-card" style="max-height:80vh;overflow:auto"><div class="lib-item"><input placeholder="${L('Поиск…', 'Search…')}"><button type="button" class="ghost lib-close" aria-label="Close"></button></div><div></div></div>`;
+      const [search, close] = lib.querySelector('.lib-item').children;
+      const box = lib.querySelector('.tour-card').lastElementChild;
+      const draw = () => {
+        box.textContent = '';
+        const items = readLib().filter((x) => `${x.left} ${x.right}`.toLowerCase().includes(search.value.toLowerCase()));
+        if (!items.length) box.textContent = L('Пока пусто', 'Nothing here yet');
+        for (const x of items) {
+          const row = mk('div', { className: 'lib-item' }, box);
+          mk('button', { type: 'button', className: 'ghost', textContent: `${x.left} vs ${x.right}`, onclick: () => {
+            if (isLoading) return;
+            stopTTS();
+            abortTheoretical();
+            leftEl.value = x.left; rightEl.value = x.right; promptEl.value = x.prompt || '';
+            lastQuery = { left: x.left, right: x.right, prompt: x.prompt, mainAnswer: x.text };
+            saveLastQuery(lastQuery);
+            theoreticalState = 'empty'; theoreticalText = ''; saveTheoreticalState();
+            currentText = x.text; responseMode = 'result'; responseCard.hidden = false;
+            renderMarkdown(currentText); saveFields(); saveResponseState(); updateTtsAvailability();
+            lib.hidden = true;
+          } }, row);
+          mk('button', { type: 'button', className: 'ghost del', title: 'Delete', onclick: () => {
+            storageSet('cmp_library', JSON.stringify(readLib().filter((y) => y.text !== x.text)));
+            draw();
+          } }, row);
+        }
+      };
+      search.oninput = draw;
+      close.onclick = () => { lib.hidden = true; };
+      draw();
+    }
+    const topBtn = (id, textContent, onclick) => { const b = mk('button', { id, type: 'button', className: 'icon-btn', textContent, onclick }); langBtn.before(b); return b; };
+    topBtn('libBtn', '★', () => openLib());
+    const setTheme = (light) => { document.documentElement.classList.toggle('light', light); storageSet('cmp_theme', light ? 'light' : 'dark'); };
+    topBtn('themeBtn', '◐', () => setTheme(!document.documentElement.classList.contains('light')));
+    setTheme(storageGet('cmp_theme') === 'light');
+
+    /* Подсветка читаемого фрагмента */
+    const norm = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    const unmark = () => document.querySelectorAll('.tts-now').forEach((e) => e.classList.remove('tts-now'));
+    const baseTtsRender = ttsRender, baseStop = stopTTS;
+    ttsRender = () => {
+      baseTtsRender();
+      const root = activeTtsBtn === theoreticalTtsBtn ? theoreticalBody : responseEl;
+      const key = norm((tts.segs[tts.i] || '').slice(Math.floor(tts.off), Math.floor(tts.off) + 60)).slice(0, 14);
+      if (key.length < 6) return;
+      const el = [...root.querySelectorAll('p,li,h1,h2,h3,tr')].find((e) => norm(e.textContent).includes(key));
+      if (el && !el.classList.contains('tts-now')) { unmark(); el.classList.add('tts-now'); }
+    };
+    stopTTS = () => { baseStop(); unmark(); };
+
+    /* Голосовой ввод */
+    const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let voiceStop = null, voiceBusy = false, useRecorder = false;
+    const addVoice = (field, text) => { field.value = `${field.value} ${text}`.trim(); saveFields(); };
+    function voiceError(code) {
+      const denied = L('Нет доступа к микрофону. Разрешите его в настройках сайта или приложения', 'Microphone blocked. Allow it in site or app settings');
+      const map = {
+        insecure: L('Микрофон недоступен: откройте сайт по https, а не как файл', 'Open the site over https, not as a local file'),
+        NotAllowedError: denied, 'not-allowed': denied,
+        NotFoundError: L('Микрофон не найден', 'No microphone found'),
+        NotReadableError: L('Микрофон занят другим приложением', 'Microphone is busy'),
+        'no-speech': L('Речь не распознана, попробуйте ещё раз', 'No speech heard, try again'),
+        permission: L('Разрешите доступ и нажмите микрофон ещё раз', 'Allow access and tap the mic again'),
+        unavailable: L('На устройстве нет службы распознавания речи', 'No speech recognition service on this device'),
+        nokey: L('Здесь для распознавания нужен ключ Gemini', 'A Gemini key is needed to transcribe here')
+      };
+      showToast(map[code] || `${L('Ошибка голосового ввода', 'Voice input error')}: ${code}`);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.hidden = true; }, 5000);
+    }
+    async function toWav(blob) {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
+      ctx.close();
+      const pcm = audio.getChannelData(0), size = pcm.length * 2;
+      const v = new DataView(new ArrayBuffer(44 + size));
+      const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+      str(0, 'RIFF'); v.setUint32(4, 36 + size, true); str(8, 'WAVEfmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, audio.sampleRate, true); v.setUint32(28, audio.sampleRate * 2, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+      str(36, 'data'); v.setUint32(40, size, true);
+      pcm.forEach((x, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x)) * 32767, true));
+      return new Blob([v], { type: 'audio/wav' });
+    }
+    async function transcribe(blob) {
+      const wav = await toWav(blob);
+      const data = await new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result.split(',')[1]);
+        fr.onerror = reject;
+        fr.readAsDataURL(wav);
+      });
+      const body = JSON.stringify({ contents: [{ role: 'user', parts: [
+        { text: `Transcribe this speech (${getSpeechLang()}). Reply with the transcript only, or nothing if there is no speech.` },
+        { inline_data: { mime_type: 'audio/wav', data } }] }] });
+      let status = 'network';
+      for (const model of [models.gemini.trim(), ...GEMINI_PREFERRED].filter(Boolean).slice(0, 3)) {
+        const res = await fetch(`${GEMINI_BASE}/models/${model}:generateContent?key=${encodeURIComponent(apiKeys.gemini.trim())}`,
+          { method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+        if (res.ok) return extractGeminiInfo(await res.json()).text.trim();
+        status = `HTTP ${res.status}`;
+      }
+      throw new Error(status);
+    }
+    function record(field, mic, stream) {
+      const release = () => stream.getTracks().forEach((track) => track.stop());
+      if (!apiKeys.gemini.trim() || !window.MediaRecorder) {
+        release();
+        voiceError(window.MediaRecorder ? 'nokey' : 'MediaRecorder');
+        return;
+      }
+      const rec = new MediaRecorder(stream), chunks = [];
+      const timer = setTimeout(() => voiceStop?.(), 30000);
+      rec.ondataavailable = (e) => chunks.push(e.data);
+      rec.onstop = async () => {
+        clearTimeout(timer);
+        release();
+        voiceStop = null;
+        voiceBusy = true;
+        mic.classList.remove('rec');
+        showToast(L('Распознаю…', 'Transcribing…'));
+        try {
+          const text = await transcribe(new Blob(chunks, { type: rec.mimeType }));
+          if (text) addVoice(field, text); else voiceError('no-speech');
+        } catch (err) { voiceError(err.message); }
+        voiceBusy = false;
+      };
+      rec.start();
+      voiceStop = () => rec.stop();
+      mic.classList.add('rec');
+      showToast(L('Говорите. Нажмите ещё раз, чтобы закончить', 'Speak, then tap again to finish'));
+    }
+    function recognize(field, mic) {
+      const r = new Rec();
+      let failed = '';
+      r.lang = getSpeechLang();
+      r.onstart = () => { mic.classList.add('rec'); showToast(L('Слушаю…', 'Listening…')); };
+      r.onresult = (e) => addVoice(field, e.results[0][0].transcript);
+      r.onerror = (e) => { failed = e.error; };
+      r.onend = () => {
+        mic.classList.remove('rec');
+        voiceStop = null;
+        if (!failed || failed === 'aborted') return;
+        if (failed === 'no-speech' || !apiKeys.gemini.trim()) { voiceError(failed); return; }
+        useRecorder = true; // браузерное распознавание не работает, пишем звук для Gemini
+        startVoice(field, mic);
+      };
+      r.start();
+      voiceStop = () => r.stop();
+    }
+    // Мост для своего Android WebView (SttBridge.java)
+    function bridgeListen(field, mic) {
+      const done = () => { mic.classList.remove('rec'); voiceStop = null; };
+      window.onSttResult = (text) => { done(); addVoice(field, text); };
+      window.onSttError = (code) => { done(); voiceError(code); };
+      mic.classList.add('rec');
+      voiceStop = () => window.AndroidSTT.stop();
+      showToast(L('Слушаю…', 'Listening…'));
+      window.AndroidSTT.start(getSpeechLang());
+    }
+    async function startVoice(field, mic) {
+      if (voiceStop) { voiceStop(); return; }
+      if (voiceBusy) return;
+      voiceBusy = true;
+      stopTTS();
+      try {
+        const cap = window.Capacitor?.Plugins?.SpeechRecognition;
+    const cordova = window.plugins?.speechRecognition;
+    if (cap) {
+      if ((await cap.available?.())?.available === false) { voiceError('unavailable'); return; }
+      const perm = await (cap.requestPermissions ? cap.requestPermissions() : cap.requestPermission?.());
+      if (perm?.speechRecognition === 'denied') { voiceError('not-allowed'); return; }
+      const res = await cap.start({ language: getSpeechLang(), maxResults: 1, popup: true, partialResults: false });
+      if (res?.matches?.[0]) addVoice(field, res.matches[0]);
+    } else if (window.AndroidSTT?.start) {
+      bridgeListen(field, mic);
+    } else if (cordova) {
+      cordova.requestPermission(
+        () => cordova.startListening((list) => addVoice(field, list[0]), voiceError, { language: getSpeechLang(), matches: 1 }),
+        () => voiceError('not-allowed'));
+    } else if (!navigator.mediaDevices?.getUserMedia) {
+          voiceError('insecure');
+        } else {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); // запрос разрешения
+          if (Rec && !useRecorder && !detectEnvironment().isWebView) {
+            stream.getTracks().forEach((track) => track.stop());
+            recognize(field, mic);
+          } else record(field, mic, stream);
+        }
+      } catch (err) {
+        voiceError(err.name === 'Error' ? err.message : err.name);
+      } finally {
+        voiceBusy = false;
+      }
+    }
+    for (const field of [leftEl, rightEl, promptEl]) {
+      const mic = mk('button', { type: 'button', className: 'mic', title: 'Voice' });
+      mic.setAttribute('aria-label', 'Voice input');
+      field.before(mic);
+      mic.onclick = () => startVoice(field, mic);
+    }
+
+    /* Язык и инструктаж */
+    function extraLabels() {
+      const gem = currentProvider === 'gemini';
+      webBox.disabled = !gem;
+      webText.textContent = L('Искать в интернете', 'Search the web') + (gem ? '' : L(' (только Gemini)', ' (Gemini only)'));
+      followInput.placeholder = L('Уточняющий вопрос…', 'Follow-up question…');
+      saveBtn.textContent = L('★ Сохранить', '★ Save');
+      shareBtn.textContent = L('Поделиться', 'Share');
+    }
+    const baseLang = applyLanguage, baseProvider = updateProviderUI;
+    applyLanguage = () => { baseLang(); extraLabels(); if (currentText) renderMarkdown(currentText); };
+    updateProviderUI = () => { baseProvider(); extraLabels(); };
+    TOUR_STEPS.splice(-1, 0,
+      ['#webRow', 'Поиск свежих данных в интернете (для Gemini).', 'Live web search (Gemini).'],
+      ['#libBtn', 'Библиотека сохранённых сравнений.', 'Your saved comparisons.'],
+      ['#themeBtn', 'Светлая или тёмная тема.', 'Light or dark theme.']);
+    extraLabels();
+    if (currentText) renderMarkdown(currentText);
+
+    /* Единый стиль иконок */
+    saveBtn.id = 'saveBtn';
+    shareBtn.id = 'shareBtn';
+    actions.lastElementChild.id = 'pdfBtn';
+    const ICONS = {
+      '#helpBtn': 'M11 18h2v-2h-2v2zm1-12a4 4 0 0 0-4 4h2a2 2 0 1 1 4 0c0 2-3 1.750-3 5h2c0-2.250 3-2.500 3-5a4 4 0 0 0-4-4z',
+      '#libBtn': 'M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z',
+      '#themeBtn': 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 2.07a8 8 0 0 1 0 15.860V4.07z',
+      '.mic': 'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z',
+      '.follow>button': 'M2 21l21-9L2 3v7l15 2-15 2z',
+      '#copy': 'M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z',
+      '#saveBtn': 'M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2zm0 15l-5-2.18L7 18V5h10z',
+      '#shareBtn': 'M18 16a3 3 0 0 0-2 .8l-7-4.1v-1.4l7-4.1A3 3 0 1 0 15 5v.7L8 9.8a3 3 0 1 0 0 4.4l7 4.1v.7a3 3 0 1 0 3-3z',
+      '#pdfBtn': 'M19 8H5a3 3 0 0 0-3 3v6h4v4h12v-4h4v-6a3 3 0 0 0-3-3zm-3 11H8v-5h8zM18 3H6v4h12z',
+      '.del': 'M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z',
+      '.lib-close': 'M19 6.4L17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z'
+    };
+    const all = `:is(${Object.keys(ICONS).join(',')})`;
+    mk('style', { textContent: Object.entries(ICONS).map(([sel, d]) =>
+      `${sel}{--i:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='${d}'/></svg>`)}")}`).join('') + `
+    ${all}{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:0;cursor:pointer;transition:all .2s}
+    ${all}::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+    ${all}:hover:not(:disabled){color:var(--text);border-color:rgba(124,92,255,.65);background:rgba(124,92,255,.18)}
+    :is(.toolbar>button,#_){width:30px;height:30px;border:0;background:transparent}
+    :is(.mic,#_){position:absolute;top:9px;right:9px;width:30px;height:30px}
+    :is(.mic.rec,#_){color:#fff;background:var(--accent-2);animation:ttsPulse 1.2s infinite}
+    :is(.follow>button,#_){width:40px;height:40px;border:0;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent-2))}` }, document.head);
+    const toolbar = mk('div', { className: 'toolbar' });
+    langBtn.before(toolbar);
+    toolbar.append($('libBtn'), $('themeBtn'), $('helpBtn'), refreshBtn);
+
+    /* Переливающееся нажатие */
+    const FX_COLORS = ['#5fb8c9', '#6f9be8', '#d67fb0', '#b58ae0', '#dd9a88', '#6cbfa3'];
+    let fxEl = null, fxTime = 0, fxColor = '';
+    document.addEventListener('click', (e) => {
+      const el = e.isTrusted && e.target.closest('button,.web,.tour-btns label');
+      if (!el || (el === fxEl && e.timeStamp - fxTime < 100)) return;
+      fxEl = el; fxTime = e.timeStamp;
+      const r = el.getBoundingClientRect();
+      const x = e.detail ? e.clientX - r.left : r.width / 2;
+      const y = e.detail ? e.clientY - r.top : r.height / 2;
+      const fx = document.createElement('span');
+      fx.className = 'press-fx';
+      fx.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(el).borderRadius};--x:${x}px;--y:${y}px`;
+      const others = FX_COLORS.filter((c) => c !== fxColor);
+      fxColor = others[Math.floor(Math.random() * others.length)];
+      fx.style.setProperty('--opp', fxColor);
+      document.body.appendChild(fx);
+      setTimeout(() => fx.remove(), 800);
+    }, true);
+
+    /* ───────────── Обратная связь (Harvis) ───────────── */
+    const HARVIS_SITE = 'https://compareitalpha.harvis.page'; // адрес вашего сайта (нужен для APK)
+    const fbUrl = (location.hostname.endsWith('.harvis.page') ? '' : HARVIS_SITE) + '/__harvis/form/feedback';
+    const fbFrame = mk('iframe', { name: 'fbFrame', hidden: true }, document.body);
+    const fab = mk('button', { id: 'fbBtn', type: 'button', className: 'fb-fab' }, document.body);
+    fab.setAttribute('aria-label', 'Feedback');
+    fab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>';
+    const fbBox = mk('div', { className: 'tour ask', hidden: true }, document.body);
+    let fbSending = false;
+    const closeFeedback = () => { fbBox.hidden = true; };
+    function openFeedback() {
+      fbBox.hidden = false;
+      fbBox.innerHTML = `<form class="tour-card fb-form" action="${fbUrl}" method="post" target="fbFrame" accept-charset="utf-8">
+        <h2>${L('Обратная связь', 'Feedback')}</h2>
+        <p>${L('Идея, ошибка или неточный ответ? Напишите.', 'An idea, a bug or a wrong answer? Tell us.')}</p>
+        <input name="email" type="email" placeholder="${L('Email для ответа (необязательно)', 'Email for a reply (optional)')}">
+        <textarea name="message" rows="4" maxlength="5000" required placeholder="${L('Сообщение', 'Message')}"></textarea>
+        <input name="_harvis_hp" class="fb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        ${currentText.trim() ? `<div class="tour-btns"><label><input type="checkbox" id="fbAttach">${L('Приложить текущее сравнение', 'Attach current comparison')}</label></div>` : ''}
+        <div class="tour-btns"><button class="primary-btn">${L('Отправить', 'Send')}</button><button type="button" class="ghost" data-close>${L('Закрыть', 'Close')}</button></div></form>`;
+      const form = fbBox.firstElementChild;
+      form.querySelector('[data-close]').onclick = closeFeedback;
+      form.onsubmit = (e) => {
+        if (!navigator.onLine) { e.preventDefault(); showToast(L('Нет интернета', 'You are offline')); return; }
+        if ($('fbAttach')?.checked) {
+          const value = `${lastQuery?.left || leftEl.value} vs ${lastQuery?.right || rightEl.value}\n\n${stripScores(currentText)}`.slice(0, 4900);
+          mk('input', { type: 'hidden', name: 'comparison', value }, form);
+        }
+        fbSending = true;
+        form.querySelector('.primary-btn').disabled = true;
+      };
+    }
+    fbFrame.addEventListener('load', () => {
+      if (!fbSending) return;
+      fbSending = false;
+      closeFeedback();
+      showToast(L('Отправлено, спасибо!', 'Sent, thank you!'));
+    });
+    fab.onclick = openFeedback;
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFeedback(); });
+    TOUR_STEPS.splice(-1, 0, ['#fbBtn', 'Обратная связь: идеи, ошибки и неточные ответы.', 'Feedback: ideas, bugs and wrong answers.']);
   </script>
 </body>
 </html>
