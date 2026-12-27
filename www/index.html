@@ -862,6 +862,53 @@
       from { opacity: 0; transform: translateY(8px); }
       to   { opacity: 1; transform: translateY(0); }
     }
+    /* ── Плеер озвучки ── */
+    .tts-player{position:fixed;left:50%;translate:-50% 0;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100% - 20px));z-index:1500;padding:12px 10px;border-radius:20px;background:rgba(20,18,30,.93);border:1px solid rgba(124,92,255,.4);box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 30px rgba(124,92,255,.18);backdrop-filter:blur(16px);animation:tpIn .35s cubic-bezier(.2,.9,.3,1.2) backwards}
+    @keyframes tpIn{from{opacity:0;translate:-50% 30px}}
+    .tp-seek,.tp-row{display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+    .tp-row{margin-top:8px;gap:4px}
+    .tp-range{flex:1;min-width:0;appearance:none;-webkit-appearance:none;height:6px;border-radius:9px;cursor:pointer;background:linear-gradient(90deg,var(--accent),var(--accent-2)) 0/var(--p,0%) 100% no-repeat,rgba(255,255,255,.12)}
+    .tp-range::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 0 10px var(--accent)}
+    .tp-range::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:#fff}
+    .tp-row button{min-width:32px;height:34px;padding:0 6px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font:600 13px system-ui,sans-serif;cursor:pointer;transition:all .2s}
+    .tp-row button:disabled{opacity:.35}
+    .tp-row .tp-play{width:44px;height:44px;border:0;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+    .tp-play::before{content:"❚❚"}
+    .paused .tp-play::before{content:"▶\FE0E"}
+    .tp-rate{min-width:38px;text-align:center;color:var(--text);font-weight:700}
+    .has-player{padding-bottom:150px}
+    .has-player .theoretical-overlay{padding-bottom:160px}
+    .has-player .toast{bottom:150px}
+    /* ── Инструктаж ── */
+    .tour{position:fixed;inset:0;z-index:1800;animation:fadeIn .3s ease}
+    .tour.ask{display:grid;place-items:center;padding:16px;background:rgba(10,10,18,.75);backdrop-filter:blur(8px)}
+    .tour-card{width:min(380px,calc(100vw - 24px));padding:20px;border-radius:20px;background:#16131f;border:1px solid rgba(124,92,255,.45);box-shadow:0 20px 60px rgba(0,0,0,.6);animation:popIn .35s ease backwards}
+    .tour-card h2{font-size:19px;line-height:1.35}
+    .tour-card p{margin:8px 0 14px;font-size:14px}
+    .tour-card small{color:var(--muted)}
+    .tour-btns{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+    .tour-btns label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer}
+    .tour-spot{position:fixed;border-radius:18px;border:2px solid var(--accent-2);box-shadow:0 0 0 9999px rgba(8,8,14,.78),0 0 24px var(--accent);transition:all .45s cubic-bezier(.4,0,.2,1)}
+    .tour-tip{position:fixed;left:50%;translate:-50% 0;max-height:60vh;overflow:auto;animation:fadeIn .3s;transition:top .45s cubic-bezier(.4,0,.2,1)}
+    /* ── Плавные анимации ── */
+    @keyframes popIn{from{opacity:0;scale:.9}}
+    @keyframes shine{to{background-position:100% 0}}
+    button:not(:disabled):active{scale:.94}
+    .icon-btn:hover,.pill-btn:hover,.key-btn:hover,.recent-chip:hover,.provider-btn:hover,.ghost:hover:not(:disabled),.icon-ghost:hover:not(:disabled){translate:0 -2px;box-shadow:0 6px 16px rgba(124,92,255,.22)}
+    .object-card,.prompt-card{transition:border-color .3s,background .3s,box-shadow .35s}
+    .object-card:hover,.prompt-card:hover{border-color:rgba(124,92,255,.35);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+    .object-card:focus-within,.prompt-card:focus-within{border-color:rgba(124,92,255,.65);box-shadow:0 0 0 3px rgba(124,92,255,.18),0 12px 32px rgba(124,92,255,.15)}
+    .vs-badge{transition:rotate .6s ease}
+    .vs-badge:hover{rotate:360deg}
+    .hero h1{background-size:220% 100%;animation:shine 7s ease-in-out infinite alternate}
+    .submit{position:relative;overflow:hidden}
+    .submit::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35),transparent 65%);translate:-100% 0;transition:translate .6s}
+    .submit:hover:not(:disabled)::after{translate:100% 0}
+    .response-card{transition:box-shadow .5s}
+    .response-card:has(.caret){box-shadow:0 0 28px rgba(124,92,255,.22)}
+    .chip,.recent-chip{animation:popIn .3s ease backwards}
+    .toast{animation:toastIn .35s cubic-bezier(.2,.9,.3,1.4) both}
+    :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     @media (max-width: 640px) {
       .compare-grid { grid-template-columns: 1fr; }
       .vs-badge { justify-self: center; margin: -6px 0; }
@@ -2273,69 +2320,52 @@ Strict requirements:
       return chunks;
     }
 
-    let ttsSpeaking = false;
-    let ttsQueue = [];
-    let ttsIndex = 0;
-    let activeTtsBtn = null;
-    let activeTtsMessageEl = null;
-    let ttsRunId = 0;
-    let providerAttempt = 0;
-    let chunkWatchdog = null;
-    let nativeSpeakTimer = null;
-    let anyAudioPlayed = false;
-
+    let ttsSpeaking = false, activeTtsBtn = null, activeTtsMessageEl = null;
+    const TTS_RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+    const CPS = 14; // примерное число символов в секунду на скорости 1×
+    let ttsRate = Number(storageGet('cmp_tts_rate')) || 1;
+    let tpDragging = false;
+    const tts = { segs: [], starts: [], total: 0, i: 0, off: 0, paused: false, dirty: false, engine: 'audio', attempt: 0, played: false, timer: null, wd: null, token: 0 };
     const ttsAudio = new Audio();
     ttsAudio.preload = 'auto';
     ttsAudio.playsInline = true;
-    ttsAudio.setAttribute('playsinline', '');
-    ttsAudio.style.position = 'absolute';
-    ttsAudio.style.left = '-9999px';
-    ttsAudio.style.width = '1px';
-    ttsAudio.style.height = '1px';
 
-    function attachAudioElement() {
-      if (!document.body.contains(ttsAudio)) document.body.appendChild(ttsAudio);
+    const player = document.createElement('div');
+    player.className = 'tts-player';
+    player.hidden = true;
+    player.innerHTML = `<div class="tp-seek"><span></span><input type="range" class="tp-range" min="0" max="1000" value="0" aria-label="Seek"><span></span></div>
+    <div class="tp-row"><button type="button" data-a="slower" aria-label="Slower">−</button><span class="tp-rate"></span><button type="button" data-a="faster" aria-label="Faster">+</button>
+    <button type="button" data-a="back">−10</button><button type="button" data-a="play" class="tp-play" aria-label="Play / pause"></button><button type="button" data-a="fwd">+10</button>
+    <button type="button" data-a="close" aria-label="Close">✕</button></div>`;
+    document.body.appendChild(player);
+    const tpRange = player.querySelector('.tp-range');
+    const [tpCur, tpDur] = player.querySelectorAll('.tp-seek span');
+
+    const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    const ttsPos = () => Math.min(tts.total, (tts.starts[tts.i] || 0) + tts.off);
+
+    function ttsRender() {
+      if (!tpDragging) {
+        tpRange.value = tts.total ? ttsPos() / tts.total * 1000 : 0;
+        tpCur.textContent = fmtTime(ttsPos() / (CPS * ttsRate));
+      }
+      tpRange.style.setProperty('--p', tpRange.value / 10 + '%');
+      tpDur.textContent = fmtTime(tts.total / (CPS * ttsRate));
+      player.querySelector('.tp-rate').textContent = ttsRate + '×';
+      player.classList.toggle('paused', tts.paused);
     }
-    if (document.body) attachAudioElement();
-    else document.addEventListener('DOMContentLoaded', attachAudioElement);
 
-    function showTtsMessage(text, buttonLabel = '', onButtonClick = null) {
+    function showTtsMessage(text) {
       if (!activeTtsMessageEl) return;
-      activeTtsMessageEl.innerHTML = '';
-      activeTtsMessageEl.hidden = !text && !buttonLabel;
-
-      if (text) {
-        const span = document.createElement('span');
-        span.textContent = text;
-        activeTtsMessageEl.appendChild(span);
-      }
-      if (buttonLabel && onButtonClick) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'tts-retry-btn';
-        btn.textContent = buttonLabel;
-        btn.addEventListener('click', onButtonClick, { once: true });
-        activeTtsMessageEl.appendChild(btn);
-      }
+      activeTtsMessageEl.textContent = text;
+      activeTtsMessageEl.hidden = false;
     }
-
-    function clearTtsMessage(el = null) {
-      const target = el || activeTtsMessageEl;
-      if (target) {
-        target.innerHTML = '';
-        target.hidden = true;
-      }
-    }
-
     function clearAllTtsMessages() {
       for (const el of [ttsMessageEl, theoreticalTtsMessageEl]) {
-        if (el) {
-          el.innerHTML = '';
-          el.hidden = true;
-        }
+        el.textContent = '';
+        el.hidden = true;
       }
     }
-
     function setButtonSpeaking(btn, speaking) {
       if (!btn) return;
       btn.classList.toggle('speaking', speaking);
@@ -2344,157 +2374,99 @@ Strict requirements:
       btn.setAttribute('aria-label', txt);
     }
 
-    function setTtsUI(speaking) {
-      ttsSpeaking = speaking;
-      if (activeTtsBtn) setButtonSpeaking(activeTtsBtn, speaking);
-    }
-
-    function clearChunkWatchdog() {
-      if (chunkWatchdog) {
-        clearTimeout(chunkWatchdog);
-        chunkWatchdog = null;
-      }
-    }
-
-    function setChunkWatchdog(fn, ms) {
-      clearChunkWatchdog();
-      chunkWatchdog = setTimeout(fn, ms);
-    }
-
-    function finishTTS(runId) {
-      if (runId !== ttsRunId) return;
-      clearChunkWatchdog();
-      ttsSpeaking = false;
-      if (activeTtsBtn) setButtonSpeaking(activeTtsBtn, false);
-      ttsQueue = [];
-      ttsIndex = 0;
-      providerAttempt = 0;
-      activeTtsBtn = null;
-      activeTtsMessageEl = null;
+    // Обрывает текущий звук, позиция сохраняется
+    function ttsHalt() {
+      tts.token += 1;
+      clearInterval(tts.timer);
+      clearTimeout(tts.wd);
+      ttsAudio.onended = ttsAudio.onerror = ttsAudio.onplaying = ttsAudio.onloadedmetadata = ttsAudio.ontimeupdate = null;
+      ttsAudio.pause();
+      try { if (!detectEnvironment().isWebView) window.speechSynthesis?.cancel(); } catch {}
+      try { getNativeTTS()?.api?.stop?.()?.catch?.(() => {}); } catch {}
     }
 
     function stopTTS() {
-      ttsRunId += 1;
+      ttsHalt();
+      ttsAudio.removeAttribute('src');
       ttsSpeaking = false;
-      clearChunkWatchdog();
-      ttsQueue = [];
-      ttsIndex = 0;
-      providerAttempt = 0;
-      anyAudioPlayed = false;
-
-      if (nativeSpeakTimer) {
-        clearTimeout(nativeSpeakTimer);
-        nativeSpeakTimer = null;
-      }
-
-      if (!detectEnvironment().isWebView && window.speechSynthesis) {
-        try { window.speechSynthesis.cancel(); } catch {}
-      }
-
-      try {
-        ttsAudio.onplaying = null;
-        ttsAudio.onended = null;
-        ttsAudio.onerror = null;
-        ttsAudio.pause();
-        ttsAudio.removeAttribute('src');
-      } catch {}
-
-      const native = getNativeTTS();
-      if (native?.api?.stop) {
-        try {
-          const r = native.api.stop();
-          if (r && typeof r.catch === 'function') r.catch(() => {});
-        } catch {}
-      }
-
       setButtonSpeaking(ttsBtn, false);
       setButtonSpeaking(theoreticalTtsBtn, false);
-      activeTtsBtn = null;
-      activeTtsMessageEl = null;
+      activeTtsBtn = activeTtsMessageEl = null;
+      player.hidden = true;
+      document.body.classList.remove('has-player');
     }
 
-    async function speakWithNative(native, text, fallbackChunks, runId) {
-      setTtsUI(true);
-      clearTtsMessage();
-      try {
-        if (native.type === 'capacitor') {
-          await native.api.speak({
-            text,
-            lang: getSpeechLang(),
-            rate: 1.0,
-            pitch: 1.0,
-            volume: 1.0
-          });
-          if (runId === ttsRunId) finishTTS(runId);
-        } else {
-          native.api.speak(text);
-          const ms = Math.min(180000, Math.max(3000, text.length * 65));
-          nativeSpeakTimer = setTimeout(() => {
-            if (runId === ttsRunId) finishTTS(runId);
-          }, ms);
-        }
-      } catch (err) {
-        if (runId !== ttsRunId) return;
-        console.warn('Native TTS failed:', err);
-        if (fallbackChunks && fallbackChunks.length) startAudioTTS(fallbackChunks, 0, runId);
-        else finishTTS(runId);
-      }
-    }
-
-    function speakWithWebSpeech(chunks, fallbackChunks, runId) {
-      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return false;
-      const voices = getWebSpeechVoices();
-      if (!voices.length) return false;
-
-      ttsQueue = chunks;
-      ttsIndex = 0;
-      setTtsUI(true);
-      clearTtsMessage();
-
-      const speakNext = () => {
-        if (runId !== ttsRunId || !ttsSpeaking) return;
-        if (ttsIndex >= ttsQueue.length) { finishTTS(runId); return; }
-
-        const utter = new SpeechSynthesisUtterance(ttsQueue[ttsIndex]);
-        utter.lang = getSpeechLang();
-        utter.rate = 1.02;
-        utter.pitch = 1;
-        utter.voice = voices[0];
-
-        let started = false;
-        const wd = setTimeout(() => {
-          if (!started && runId === ttsRunId && ttsSpeaking) {
-            try { window.speechSynthesis.cancel(); } catch {}
-            if (fallbackChunks && fallbackChunks.length) startAudioTTS(fallbackChunks, 0, runId);
-            else finishTTS(runId);
-          }
-        }, 1200);
-
-        utter.onstart = () => { started = true; clearTimeout(wd); };
-        utter.onend = () => {
-          clearTimeout(wd);
-          if (runId !== ttsRunId || !ttsSpeaking) return;
-          ttsIndex += 1;
-          speakNext();
-        };
-        utter.onerror = () => {
-          clearTimeout(wd);
-          if (runId !== ttsRunId || !ttsSpeaking) return;
-          ttsIndex += 1;
-          speakNext();
-        };
-
-        try {
-          window.speechSynthesis.speak(utter);
-        } catch {
-          clearTimeout(wd);
-          if (fallbackChunks && fallbackChunks.length) startAudioTTS(fallbackChunks, 0, runId);
-          else finishTTS(runId);
-        }
+    function ttsPlayFrom(i, off = 0) {
+      ttsHalt();
+      if (i >= tts.segs.length) { stopTTS(); return; }
+      const text = tts.segs[i];
+      const from = off ? text.lastIndexOf(' ', off) + 1 : 0;
+      Object.assign(tts, { i, off: from, paused: false, dirty: false });
+      const token = tts.token;
+      const alive = () => token === tts.token;
+      const next = () => { if (alive()) { tts.attempt = 0; ttsPlayFrom(i + 1); } };
+      const toAudio = () => { if (alive()) { tts.engine = 'audio'; ttsPlayFrom(i, from); } };
+      const tick = () => {
+        let last = performance.now();
+        tts.timer = setInterval(() => {
+          const now = performance.now();
+          tts.off = Math.min(text.length, tts.off + (now - last) / 1000 * CPS * ttsRate);
+          last = now;
+          ttsRender();
+        }, 200);
       };
+      const part = text.slice(from);
 
-      speakNext();
-      return true;
+      if (tts.engine === 'web') {
+        const u = new SpeechSynthesisUtterance(part);
+        u.lang = getSpeechLang();
+        u.rate = ttsRate;
+        u.voice = getWebSpeechVoices()[0] || null;
+        tts.wd = setTimeout(toAudio, 2500);
+        u.onstart = () => { if (alive()) { clearTimeout(tts.wd); tick(); } };
+        u.onboundary = (e) => { if (alive()) tts.off = from + e.charIndex; };
+        u.onend = u.onerror = next;
+        window.speechSynthesis.speak(u);
+      } else if (tts.engine === 'capacitor') {
+        tick();
+        getNativeTTS().api.speak({ text: part, lang: getSpeechLang(), rate: ttsRate, pitch: 1, volume: 1 }).then(next).catch(toAudio);
+      } else if (tts.engine === 'bridge') {
+        tick();
+        getNativeTTS().api.speak(part);
+        tts.wd = setTimeout(next, part.length / CPS * 1000 + 400);
+      } else {
+        const url = buildAudioUrl(text, tts.attempt);
+        if (!url) {
+          if (tts.played) next();
+          else { showTtsMessage(t('ttsFailedLoad')); stopTTS(); }
+          return;
+        }
+        const fail = () => { if (alive()) { tts.attempt += 1; ttsPlayFrom(i, from); } };
+        ttsAudio.onloadedmetadata = () => {
+          if (from && isFinite(ttsAudio.duration)) ttsAudio.currentTime = ttsAudio.duration * from / text.length;
+        };
+        ttsAudio.onplaying = () => { tts.played = true; clearTimeout(tts.wd); };
+        ttsAudio.ontimeupdate = () => {
+          if (!isFinite(ttsAudio.duration)) return;
+          tts.off = ttsAudio.currentTime / ttsAudio.duration * text.length;
+          ttsRender();
+        };
+        ttsAudio.onended = next;
+        ttsAudio.onerror = fail;
+        ttsAudio.src = url;
+        ttsAudio.defaultPlaybackRate = ttsAudio.playbackRate = ttsRate;
+        tts.wd = setTimeout(fail, 10000);
+        ttsAudio.play().catch((err) => {
+          if (!alive()) return;
+          if (err?.name === 'NotAllowedError') {
+            clearTimeout(tts.wd);
+            tts.paused = true;
+            showTtsMessage(t('ttsBlocked'));
+            ttsRender();
+          } else if (err?.name !== 'AbortError') fail();
+        });
+      }
+      ttsRender();
     }
 
     function buildAudioUrl(text, attempt) {
@@ -2508,160 +2480,83 @@ Strict requirements:
       return null;
     }
 
-    function startAudioTTS(chunks, startIndex = 0, runId = ttsRunId) {
-      if (!chunks.length) { finishTTS(runId); return; }
-      ttsQueue = chunks;
-      ttsIndex = startIndex;
-      providerAttempt = 0;
-      anyAudioPlayed = false;
-      setTtsUI(true);
-      clearTtsMessage();
-      playAudioChunk(runId);
+    function ttsToggle() {
+      if (tts.paused) {
+        clearAllTtsMessages();
+        if (tts.engine === 'audio' && !tts.dirty) {
+          tts.paused = false;
+          ttsAudio.play().catch(() => { tts.paused = true; ttsRender(); });
+        } else ttsPlayFrom(tts.i, Math.floor(tts.off));
+      } else {
+        tts.paused = true;
+        if (tts.engine === 'audio') { ttsAudio.pause(); clearTimeout(tts.wd); }
+        else ttsHalt();
+      }
+      ttsRender();
     }
 
-    function handleChunkError(runId) {
-      if (runId !== ttsRunId || !ttsSpeaking) return;
-      clearChunkWatchdog();
-      const chunk = ttsQueue[ttsIndex];
-      if (!chunk) { finishTTS(runId); return; }
-
-      providerAttempt += 1;
-      const nextUrl = buildAudioUrl(chunk, providerAttempt);
-      if (!nextUrl) {
-        if (!anyAudioPlayed && ttsIndex === 0) {
-          showTtsMessage(t('ttsFailedLoad'));
-        }
-        providerAttempt = 0;
-        ttsIndex += 1;
-      }
-
-      if (ttsIndex >= ttsQueue.length) { finishTTS(runId); return; }
-
-      setTimeout(() => {
-        if (runId === ttsRunId && ttsSpeaking) playAudioChunk(runId);
-      }, 60);
+    function ttsSeek(pos) {
+      pos = Math.max(0, Math.min(tts.total - 2, pos));
+      let i = tts.starts.length - 1;
+      while (i > 0 && tts.starts[i] > pos) i -= 1;
+      const off = Math.floor(pos - tts.starts[i]);
+      tts.attempt = 0;
+      if (!tts.paused) { ttsPlayFrom(i, off); return; }
+      ttsHalt();
+      Object.assign(tts, { i, off, dirty: true });
+      ttsRender();
     }
 
-    function playAudioChunk(runId) {
-      if (runId !== ttsRunId || !ttsSpeaking) return;
-      if (ttsIndex >= ttsQueue.length) { finishTTS(runId); return; }
-
-      const chunk = ttsQueue[ttsIndex];
-      const url = buildAudioUrl(chunk, providerAttempt);
-      if (!url) {
-        providerAttempt = 0;
-        ttsIndex += 1;
-        playAudioChunk(runId);
-        return;
-      }
-
-      setChunkWatchdog(() => {
-        if (runId !== ttsRunId || !ttsSpeaking) return;
-        handleChunkError(runId);
-      }, 10000);
-
-      ttsAudio.onplaying = () => {
-        if (runId !== ttsRunId) return;
-        anyAudioPlayed = true;
-        clearChunkWatchdog();
-      };
-
-      ttsAudio.onended = () => {
-        if (runId !== ttsRunId || !ttsSpeaking) return;
-        clearChunkWatchdog();
-        providerAttempt = 0;
-        ttsIndex += 1;
-        playAudioChunk(runId);
-      };
-
-      ttsAudio.onerror = () => {
-        if (runId !== ttsRunId || !ttsSpeaking) return;
-        clearChunkWatchdog();
-        handleChunkError(runId);
-      };
-
-      try {
-        ttsAudio.src = url;
-        const p = ttsAudio.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch((err) => {
-            if (runId !== ttsRunId || !ttsSpeaking) return;
-            console.warn('Audio play error:', err);
-
-            if (err?.name === 'NotAllowedError') {
-              clearChunkWatchdog();
-              ttsSpeaking = false;
-              if (activeTtsBtn) setButtonSpeaking(activeTtsBtn, false);
-
-              showTtsMessage(
-                t('ttsBlocked'),
-                t('ttsPlay'),
-                () => {
-                  clearTtsMessage();
-                  if (runId !== ttsRunId) return;
-                  ttsSpeaking = true;
-                  setTtsUI(true);
-                  setChunkWatchdog(() => {
-                    if (runId !== ttsRunId || !ttsSpeaking) return;
-                    handleChunkError(runId);
-                  }, 10000);
-                  const p2 = ttsAudio.play();
-                  if (p2 && typeof p2.catch === 'function') {
-                    p2.catch(() => {
-                      if (runId !== ttsRunId) return;
-                      clearChunkWatchdog();
-                      ttsSpeaking = false;
-                      if (activeTtsBtn) setButtonSpeaking(activeTtsBtn, false);
-                      showTtsMessage(t('ttsBlockedRetry'));
-                    });
-                  }
-                }
-              );
-            } else {
-              handleChunkError(runId);
-            }
-          });
-        }
-      } catch (err) {
-        console.warn('Audio TTS exception:', err);
-        handleChunkError(runId);
-      }
+    function ttsSetRate(dir) {
+      const idx = Math.max(0, TTS_RATES.indexOf(ttsRate));
+      ttsRate = TTS_RATES[Math.max(0, Math.min(TTS_RATES.length - 1, idx + dir))];
+      storageSet('cmp_tts_rate', ttsRate);
+      if (tts.engine === 'audio') ttsAudio.defaultPlaybackRate = ttsAudio.playbackRate = ttsRate;
+      else if (!tts.paused) ttsPlayFrom(tts.i, Math.floor(tts.off));
+      ttsRender();
     }
+
+    player.addEventListener('click', (e) => {
+      const a = e.target.closest('button')?.dataset.a;
+      if (!a) return;
+      haptic('light');
+      const jump = 10 * CPS * ttsRate;
+      ({ play: ttsToggle, close: stopTTS, slower: () => ttsSetRate(-1), faster: () => ttsSetRate(1),
+         back: () => ttsSeek(ttsPos() - jump), fwd: () => ttsSeek(ttsPos() + jump) })[a]();
+    });
+    tpRange.addEventListener('input', () => {
+      tpDragging = true;
+      tpRange.style.setProperty('--p', tpRange.value / 10 + '%');
+      tpCur.textContent = fmtTime(tpRange.value / 1000 * tts.total / (CPS * ttsRate));
+    });
+    tpRange.addEventListener('change', () => {
+      tpDragging = false;
+      ttsSeek(tpRange.value / 1000 * tts.total);
+    });
 
     function toggleTTSFor(btn, messageEl, sourceText) {
       clearAllTtsMessages();
       haptic('light');
-
-      if (ttsSpeaking && activeTtsBtn === btn) {
-        stopTTS();
-        return;
-      }
+      const same = ttsSpeaking && activeTtsBtn === btn;
       if (ttsSpeaking) stopTTS();
-
+      if (same) return;
       const clean = stripMarkdownForSpeech(sourceText);
       if (!clean) return;
-
       activeTtsBtn = btn;
       activeTtsMessageEl = messageEl;
-      clearTtsMessage(messageEl);
-
-      const runId = ++ttsRunId;
-      const env = detectEnvironment();
-      const fallbackChunks = splitIntoChunks(clean, 180);
-
       const native = getNativeTTS();
-      if (native) {
-        speakWithNative(native, clean, fallbackChunks, runId);
-        return;
-      }
-
-      if (!env.isWebView && hasUsableWebSpeech()) {
-        const wsChunks = splitIntoChunks(clean, 300);
-        if (speakWithWebSpeech(wsChunks, fallbackChunks, runId)) return;
-      }
-
-      if (!fallbackChunks.length) { finishTTS(runId); return; }
-      startAudioTTS(fallbackChunks, 0, runId);
+      tts.engine = native ? native.type : (!detectEnvironment().isWebView && hasUsableWebSpeech()) ? 'web' : 'audio';
+      tts.segs = splitIntoChunks(clean, 180);
+      tts.total = 0;
+      tts.starts = tts.segs.map((s) => { const start = tts.total; tts.total += s.length + 1; return start; });
+      tts.attempt = 0;
+      tts.played = false;
+      ttsSpeaking = true;
+      setButtonSpeaking(btn, true);
+      player.querySelectorAll('[data-a="slower"],[data-a="faster"]').forEach((b) => { b.disabled = tts.engine === 'bridge'; });
+      player.hidden = false;
+      document.body.classList.add('has-player');
+      ttsPlayFrom(0);
     }
 
     function updateTtsAvailability() {
@@ -4294,6 +4189,112 @@ Strict requirements:
         haptics: !!window.Capacitor?.Plugins?.Haptics
       });
     }, 500);
+
+    /* ───────────── Инструктаж ───────────── */
+    const TOUR_UI = {
+      ru: { q: 'Показать инструктаж?', sub: 'Выделю кнопки и объясню, как пользоваться сайтом.', yes: 'Да', no: 'Нет', never: 'Не показывать снова', next: 'Далее', prev: 'Назад', done: 'Готово', skip: 'Пропустить' },
+      en: { q: 'Take a quick tour?', sub: 'I will highlight the buttons and explain how to use the site.', yes: 'Yes', no: 'No', never: 'Don’t show again', next: 'Next', prev: 'Back', done: 'Done', skip: 'Skip' }
+    };
+    const TOUR_STEPS = [
+      ['#keyPanel', 'Начните здесь: выберите провайдера, вставьте API-ключ, проверьте и сохраните его. Модель указывать не обязательно. Панель открывает кнопка «Ключ API».', 'Start here: pick a provider, paste your API key, check and save it. The model is optional. The API Key button opens this panel.'],
+      ['#compareGrid', 'Впишите два объекта. Кнопка VS меняет их местами.', 'Enter two objects. The VS button swaps them.'],
+      ['#prompt', 'Опишите, что именно сравнить.', 'Describe what to compare.'],
+      ['.options-row', 'Выберите тон и подробность ответа.', 'Choose the tone and level of detail.'],
+      ['#examplesRow', 'Готовые примеры заполняют поля одним нажатием.', 'Examples fill the fields in one tap.'],
+      ['#submit', 'Запускает сравнение (или Ctrl+Enter). Во время генерации рядом есть «Стоп».', 'Runs the comparison (or Ctrl+Enter). A Stop button appears while generating.'],
+      ['#responseCard', 'В блоке результата есть озвучка, скачивание и копирование. При озвучке снизу открывается плеер: пауза, перемотка и скорость.', 'The result block has read aloud, download and copy. Reading aloud opens a player with pause, seek and speed.'],
+      ['#theoreticalBtn', 'Сценарий «что если», который ИИ строит после сравнения.', 'A “what if” scenario the AI builds after a comparison.'],
+      ['#langBtn', 'Переключает язык.', 'Switches the language.'],
+      ['#refreshBtn', 'Перезагружает приложение.', 'Reloads the app.'],
+      ['#helpBtn', 'Здесь можно пройти инструктаж ещё раз.', 'Replay this tour here.']
+    ];
+    let tourStep = -1, tourKeyHidden = true;
+    const helpBtn = document.createElement('button');
+    Object.assign(helpBtn, { id: 'helpBtn', type: 'button', className: 'icon-btn', textContent: '?', title: 'Инструктаж / Tour' });
+    helpBtn.setAttribute('aria-label', helpBtn.title);
+    langBtn.before(helpBtn);
+    const tourEl = document.createElement('div');
+    tourEl.hidden = true;
+    document.body.appendChild(tourEl);
+
+    function tourAsk(checked = false) {
+      const L = TOUR_UI[currentLang] || TOUR_UI.en;
+      tourEl.hidden = false;
+      tourEl.className = 'tour ask';
+      tourEl.innerHTML = `<div class="tour-card" role="dialog" aria-modal="true"><h2>${L.q}</h2><p>${L.sub}</p>
+        <div class="tour-btns"><button type="button" class="primary-btn" data-t="yes">${L.yes}</button><button type="button" class="ghost" data-t="no">${L.no}</button>
+        <label><input type="checkbox" id="tourNever"${checked ? ' checked' : ''}>${L.never}</label></div>
+        <button type="button" class="ghost tiny" data-t="lang">RU / EN</button></div>`;
+    }
+    function tourPlace() {
+      if (tourStep < 0) return;
+      const el = document.querySelector(TOUR_STEPS[tourStep][0]);
+      const spot = tourEl.querySelector('.tour-spot');
+      const tip = tourEl.querySelector('.tour-tip');
+      const r = el && el.offsetParent !== null ? el.getBoundingClientRect() : null;
+      Object.assign(spot.style, r
+        ? { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' }
+        : { left: '50%', top: '50%', width: '0px', height: '0px' });
+      const h = tip.offsetHeight;
+      let top = r ? r.bottom + 16 : (innerHeight - h) / 2;
+      if (r && top + h > innerHeight - 8) top = r.top - h - 16;
+      tip.style.top = Math.max(8, Math.min(top, innerHeight - h - 8)) + 'px';
+    }
+    function tourShow(n) {
+      if (n >= TOUR_STEPS.length) { tourEnd(); return; }
+      tourStep = n;
+      const L = TOUR_UI[currentLang] || TOUR_UI.en;
+      const [sel, ru, en] = TOUR_STEPS[n];
+      keyPanel.hidden = sel === '#keyPanel' ? false : tourKeyHidden;
+      tourEl.hidden = false;
+      tourEl.className = 'tour';
+      if (!tourEl.querySelector('.tour-spot')) tourEl.innerHTML = '<div class="tour-spot"></div><div class="tour-card tour-tip" role="dialog"></div>';
+      tourEl.querySelector('.tour-tip').innerHTML = `<small>${n + 1} / ${TOUR_STEPS.length}</small><p>${currentLang === 'ru' ? ru : en}</p>
+        <div class="tour-btns">${n ? `<button type="button" class="ghost" data-t="prev">${L.prev}</button>` : ''}
+        <button type="button" class="primary-btn" data-t="next">${n === TOUR_STEPS.length - 1 ? L.done : L.next}</button>
+        <button type="button" class="ghost" data-t="skip">${L.skip}</button></div>`;
+      document.querySelector(sel)?.scrollIntoView({ block: 'center' });
+      tourPlace();
+      setTimeout(tourPlace, 350);
+    }
+    function tourStart() {
+      tourKeyHidden = keyPanel.hidden;
+      tourEl.innerHTML = '';
+      tourShow(0);
+    }
+    function tourEnd() {
+      if (tourStep >= 0) keyPanel.hidden = tourKeyHidden;
+      tourStep = -1;
+      tourEl.hidden = true;
+      tourEl.innerHTML = '';
+    }
+    tourEl.addEventListener('click', (e) => {
+      const a = e.target.closest('button')?.dataset.t;
+      if (!a) return;
+      haptic('light');
+      if (a === 'lang') {
+        const checked = $('tourNever').checked;
+        langBtn.click();
+        tourAsk(checked);
+      } else if (a === 'yes' || a === 'no') {
+        if ($('tourNever').checked) storageSet('cmp_tour_hidden', '1');
+        if (a === 'yes') tourStart(); else tourEnd();
+      } else if (a === 'skip') tourEnd();
+      else tourShow(tourStep + (a === 'prev' ? -1 : 1));
+    });
+    helpBtn.addEventListener('click', tourStart);
+    window.addEventListener('resize', tourPlace);
+    window.addEventListener('scroll', tourPlace, true);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !tourEl.hidden) tourEnd(); });
+    if (storageGet('cmp_tour_hidden') !== '1') setTimeout(tourAsk, 700);
+
+    /* Плавное появление блоков при запуске */
+    if (!reducedMotionQuery.matches) {
+      [...document.querySelector('.app').children].forEach((el, i) => el.animate?.(
+        [{ opacity: 0, translate: '0 18px' }, { opacity: 1, translate: '0 0' }],
+        { duration: 600, delay: i * 70, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }
+      ));
+    }
   </script>
 </body>
 </html>
